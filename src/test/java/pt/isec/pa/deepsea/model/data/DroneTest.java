@@ -4,7 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static pt.isec.pa.deepsea.model.data.Settings.Settings.MaxCombDrone;
+import static pt.isec.pa.deepsea.model.data.Settings.Settings.MAX_COMB_DRONE;
 
 class DroneTest {
     private Drone drone;
@@ -16,7 +16,7 @@ class DroneTest {
 
     @Test
     void testeSetCombustivel() {
-        drone.setCombustivel(-(MaxCombDrone/2)); // combustivel a 0
+        drone.setCombustivel(-(MAX_COMB_DRONE /2)); // combustivel a 0
         drone.setCombustivel(10);
         assertEquals(60, drone.getCombustivel());
     }

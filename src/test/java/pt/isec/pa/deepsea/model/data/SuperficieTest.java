@@ -19,7 +19,7 @@ class SuperficieTest {
         superficie.sorteiaArtefacto();
         for(int i = 0; i < SUPERFICIE; i++){
             for(int j = 0; j < SUPERFICIE; j++){
-                aux += superficie.getSuperficie()[i][j].getFundo().getQntArtefactos();
+                if(superficie.getElementoSuperficie()[i][j].getFundo().getElementoFundo(i,j) instanceof Artefacto)aux++;
             }
         }
         assertTrue(aux < N_MAX_ARTEFACTOS);
@@ -32,5 +32,7 @@ class SuperficieTest {
         assertFalse(superficie.eArtefacto(SUPERFICIE, 5));
         assertFalse(superficie.eArtefacto(5, SUPERFICIE));
     }
+
+
 
 }

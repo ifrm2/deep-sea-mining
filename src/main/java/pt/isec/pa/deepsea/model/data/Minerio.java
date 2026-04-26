@@ -3,34 +3,17 @@ package pt.isec.pa.deepsea.model.data;
 import static pt.isec.pa.deepsea.model.data.Settings.Settings.*;
 
 public class Minerio extends Item implements ElementoFundo{
+
+    private static final long serialVersionUID = 1L;
+
     private int id;
     private static int ProxID = 0;
-    private int posX;
-    private int posY;
     private int qnt;
     private boolean visivel;
 
-    public Minerio(int qnt,int posx,int posy){
-        this.posX = posx;
-        this.posY = posy;
+    public Minerio(int qnt){
         this.id = ++ProxID;
         this.qnt = qnt;
-    }
-
-    public void setPosX(int posx){
-        this.posX = posx;
-    }
-
-    public int getPosX(){
-        return this.posX;
-    }
-
-    public void setPosY(int posy){
-        this.posY = posy;
-    }
-
-    public int getPosY(){
-        return this.posY;
     }
 
     public int getQnt(){
@@ -63,4 +46,5 @@ public class Minerio extends Item implements ElementoFundo{
     public void setVisivel(boolean visivel) {
         this.visivel = visivel;
     }
+
 }
