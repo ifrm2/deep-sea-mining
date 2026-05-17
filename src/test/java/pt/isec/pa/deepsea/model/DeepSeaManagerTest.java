@@ -16,6 +16,7 @@ class DeepSeaManagerTest {
     @BeforeEach
     void setUp() {
         manager = new DeepSeaManager();
+        DeepSeaLog.getInstance().reset();
     }
 
     @Test
@@ -71,7 +72,7 @@ class DeepSeaManagerTest {
 
         assertEquals(1, logs.size(), "O log deveria ter exatamente 1 mensagem.");
 
-        assertTrue(logs.get(0).startsWith(mensagemTeste),"A mensagem guardada deveria comecar por: " + mensagemTeste);
+        assertTrue(logs.getFirst().startsWith(mensagemTeste),"A mensagem guardada deveria comecar por: " + mensagemTeste);
     }
 
     @Test

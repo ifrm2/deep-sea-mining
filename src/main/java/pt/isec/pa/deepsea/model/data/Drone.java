@@ -319,7 +319,7 @@ public class Drone implements Cloneable, Serializable {
         StringBuilder sb = new StringBuilder();
         sb.append("Drone [ID: ").append(this.id).append("]");
         sb.append(" | Estado: ").append(this.estado);
-        sb.append(" | Casco: ").append(this.casco).append("/").append(MAX_CASCO);
+        sb.append(" | Casco: ").append(this.casco).append("/").append(cascoMax);
         sb.append(" | Combustível: ").append(this.combustivel);
         sb.append(" | Carga: ").append(this.Inventario.size()).append(" itens");
         sb.append(" | Posição: (").append(this.posX).append(", ").append(this.posY).append(")");

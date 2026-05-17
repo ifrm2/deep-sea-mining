@@ -53,6 +53,11 @@ public class DesceFossoState extends DeepSeaStateAdapter {
             changeState(DeepSeaState.FUNDO_MAR);
             return true;
         }
+        else if(NPosDroneX<0){
+            drone.setEstado(EstadoDrone.REPOUSO);
+            changeState(DeepSeaState.SUPERFICIE);
+            return true;
+        }
         if (NPosDroneY < 0 || NPosDroneY >= FOSSO || NPosDroneX < 0) {
             DeepSeaLog.getInstance().log("[SISTEMA]: Drone atingiu os Limites máximos do Fosso");
             return false;

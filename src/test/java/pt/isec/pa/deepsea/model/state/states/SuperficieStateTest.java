@@ -18,7 +18,7 @@ class SuperficieStateTest {
     @BeforeEach
     void setUp() {
         jogo = new Jogo();
-        context = new DeepSeaContext(jogo);
+        context = new DeepSeaContext();
     }
 
     @Test

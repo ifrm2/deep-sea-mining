@@ -19,14 +19,14 @@ class SobeFossoStateTest {
     @BeforeEach
     void setUp() {
         jogo = new Jogo();
-        context = new DeepSeaContext(jogo);
+        context = new DeepSeaContext();
 
         int idDrone = 1;
         while (!context.iniciarDescida(idDrone)) {
             idDrone++;
         }
 
-        Drone drone = jogo.getNavio().getDroneFosso();
+        Drone drone =context.getJogo().getNavio().getDroneFosso();
         drone.setPosY(Settings.FOSSO  - 1);
         context.moverDrone(0,1);
 
@@ -42,7 +42,7 @@ class SobeFossoStateTest {
     @Test
     void testTransicaoSuperficie() {
         context.sobeFosso();
-        Drone d = jogo.getNavio().getDroneFosso();
+        Drone d =context.getJogo().getNavio().getDroneFosso();
         d.setPosY(0);
         context.moverDrone(0,-1);
 

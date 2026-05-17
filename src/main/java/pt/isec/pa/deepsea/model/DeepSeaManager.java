@@ -1,12 +1,14 @@
 package pt.isec.pa.deepsea.model;
 
 import pt.isec.pa.deepsea.model.data.*;
+import pt.isec.pa.deepsea.model.data.Settings.Settings;
 import pt.isec.pa.deepsea.model.state.DeepSeaContext;
-import pt.isec.pa.deepsea.model.utils.GestorFicheiros;
 import pt.isec.pa.deepsea.model.state.DeepSeaState;
 import pt.isec.pa.deepsea.model.utils.DeepSeaLog;
 
-import java.io.Serializable;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -26,71 +28,95 @@ import static pt.isec.pa.deepsea.model.data.Settings.Settings.*;
  * @author João Barão, Ivo Gomes, Inês Moreira
  * @version 1.0
  */
-public class DeepSeaManager implements Serializable {
-
-    private static final long serialVersionUID = 1L;
-
+public class DeepSeaManager {
+    private PropertyChangeSupport pcs;
     private DeepSeaContext context;
-    private Jogo jogo;
-    transient private GestorFicheiros gestor;
+
+    public static final String PROP = "_update_";
+
 
     public DeepSeaManager() {
-        this.jogo = new Jogo();
-        gestor = new GestorFicheiros();
-        this.context = new DeepSeaContext(this.jogo);
+        this.context = new DeepSeaContext();
+        this.pcs = new PropertyChangeSupport(this);
     }
     /// grelha Superficie
     public String[][] getGrelhaSuperficie() {
-        String[][] matriz = new String[SUPERFICIE][SUPERFICIE];
+        int tamanho = getTamanhoGrelhaSuperficie();
+        String[][] grelhaVisual = new String[tamanho][tamanho];
 
-        for(int i = 0; i < SUPERFICIE; i++){
-            for (int j = 0; j < SUPERFICIE; j++){
-                if(jogo.getNavio().getPosX() == i && jogo.getNavio().getPosY() == j){
-                    matriz[i][j] = "N";
-                } else if (jogo.getSuperficie().eArtefactoVizinho(i, j) && !jogo.getSuperficie().eArtefacto(i, j)) {
-                    matriz[i][j] = "?";
-                } else if (jogo.getSuperficie().eArtefacto(i, j)) {
-                    matriz[i][j] = "A";
-                } else{
-                    matriz[i][j] = "~";
+        for (int i = 0; i < tamanho; i++) {
+            for (int j = 0; j < tamanho; j++) {
+                if (context.getJogo().getSuperficie().eArtefacto(i, j)) {
+                    grelhaVisual[i][j] = "A";
+                }
+                else if(context.getJogo().getSuperficie().eArtefactoVizinho(i, j)) {
+                    grelhaVisual[i][j] = "?";
+                }
+                else {
+                    grelhaVisual[i][j] = " ";
                 }
             }
         }
-        return matriz;
+        return grelhaVisual;
     }
+
+    public int getTamanhoGrelhaSuperficie(){
+        return SUPERFICIE;
+    }
+
+
+
     ///grelha fosso
     public String[][] getGrelhaFosso() {
-       ElementoSuperficie elemento = jogo.getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()];
-       String[][] matriz = new String[FOSSO][FOSSO];
-       for(int i = 0; i < FOSSO; i++){
-           for(int j = 0; j < FOSSO; j++){
-               if(elemento.getFosso().getElementoFosso(i,j) instanceof Rocha){
-                   matriz[i][j] = "R";
-               }else if(elemento.getFosso().getElementoFosso(i,j) instanceof AnimalMarinho){
-                   matriz[i][j] = "A";
-               } else if (elemento.getFosso().getElementoFosso(i, j) instanceof CorrenteMaritima) {
-                   matriz[i][j] = "C";
-               } else
-                   matriz[i][j] = "~";
-           }
-       }
-       return  matriz;
+        ElementoSuperficie elemento = context.getJogo().getSuperficie().getElementoSuperficie()[context.getJogo().getNavio().getPosX()][context.getJogo().getNavio().getPosY()];
+        String[][] matriz = new String[FOSSO][FOSSO];
+        for(int i = 0; i < FOSSO; i++){
+            for(int j = 0; j < FOSSO; j++){
+                if(elemento.getFosso().getElementoFosso(i,j) instanceof Rocha){
+                    matriz[i][j] = "R";
+                }else if(elemento.getFosso().getElementoFosso(i,j) instanceof AnimalMarinho){
+                    matriz[i][j] = "A";
+                } else if (elemento.getFosso().getElementoFosso(i, j) instanceof CorrenteMaritima) {
+                    matriz[i][j] = "C";
+                } else
+                    matriz[i][j] = "~";
+            }
+        }
+        int idAtivo = context.getJogo().getNavio().getDroneAtivo();
+        if (idAtivo != -1) {
+            Drone d = context.getJogo().getNavio().getDrone(idAtivo);
+            if (d.getEstado() == EstadoDrone.FOSSO) {
+                matriz[d.getPosX()][d.getPosY()] = "D";
+            }
+        }
+        return  matriz;
     }
+
+
 
     /// grelha fundo
     public String[][] getGrelhaFundo() {
-        ElementoSuperficie elemento = jogo.getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()];
+        ElementoSuperficie elemento = context.getJogo().getSuperficie().getElementoSuperficie()[context.getJogo().getNavio().getPosX()][context.getJogo().getNavio().getPosY()];
         String[][] matriz = new String[FUNDO][FUNDO];
         for (int i = 0; i < FUNDO; i++) {
             for (int j = 0; j < FUNDO; j++) {
                 if (elemento.getFundo().getElementoFundo(i, j) instanceof Agua) {
                     matriz[i][j] = "~";
                 } else if (elemento.getFundo().getElementoFundo(i, j) instanceof Artefacto) {
-                    matriz[i][j] = "A";
+                    if(elemento.getFundo().getElementoFundo(i,j).isVisivel())
+                        matriz[i][j] = "A";
+                    else
+                        matriz[i][j]="";
                 } else if (elemento.getFundo().getElementoFundo(i, j) instanceof Monstro) {
-                    matriz[i][j] = "M";
+                    if(elemento.getFundo().getElementoFundo(i,j).isVisivel())
+                        matriz[i][j] = "M";
+                    else
+                        matriz[i][j]="";
                 } else if (elemento.getFundo().getElementoFundo(i, j) instanceof Minerio) {
-                    matriz[i][j] = "m";
+                    if(elemento.getFundo().getElementoFundo(i,j).isVisivel())
+                        matriz[i][j] = "m";
+                    else
+                        matriz[i][j]="";
                 } else {
                     matriz[i][j] = " ";
                 }
@@ -98,10 +124,14 @@ public class DeepSeaManager implements Serializable {
         }
         return matriz;
     }
+
+    public int getQntArtefactosJogo(){
+        return N_ARTEFACTOS;
+    }
     public int getQntArtefactos() {
-        int navioX = jogo.getNavio().getPosX();
-        int navioY = jogo.getNavio().getPosY();
-        return jogo.getSuperficie().getElementoSuperficie()[navioX][navioY].getFundo().getQntArtefactos();
+        int navioX = context.getJogo().getNavio().getPosX();
+        int navioY = context.getJogo().getNavio().getPosY();
+        return context.getJogo().getSuperficie().getElementoSuperficie()[navioX][navioY].getFundo().getQntArtefactos();
     }
     /// puzzle
     public int[][] getPuzzle(){
@@ -114,56 +144,36 @@ public class DeepSeaManager implements Serializable {
     public int getMovesLeft(){
         return context.getPuzzle().getMovesLeft();
     }
-
-    public boolean guardarJogo(String nomeFicheiroEscolhidoPeloUser) {
-        return GestorFicheiros.guardar(this, nomeFicheiroEscolhidoPeloUser);
-    }
-
-
-    public boolean carregarJogo(String nomeFicheiroEscolhidoPeloUser) {
-        DeepSeaManager recuperado = GestorFicheiros.carregar(nomeFicheiroEscolhidoPeloUser);
-        if (recuperado != null) {
-            this.context = recuperado.context;
-            this.jogo = recuperado.jogo;
-            return true;
-        }
-        return false;
-    }
     ///getters Navio
     public int getNavioPosX() {
-        return this.jogo.getNavio().getPosX();
+        return this.context.getJogo().getNavio().getPosX();
     }
     public int getNavioPosY() {
-        return this.jogo.getNavio().getPosY();
+        return this.context.getJogo().getNavio().getPosY();
     }
     public double getCombustivelNavio(){
-        return jogo.getNavio().getCombustivel();
+        return context.getJogo().getNavio().getCombustivel();
     }
     public int getArtefacto(){
-        return jogo.getNavio().getArtefactos().size();
+        return context.getJogo().getNavio().getArtefactos().size();
     }
 
     public List<Artefacto> getArtefactos(){
-        return jogo.getNavio().getCopiaArtefactos();
-//        List<String> artefactos = new ArrayList<>();
-//        for(Artefacto a : jogo.getNavio().getArtefactos()) {
-//            artefactos.add(a.toString());
-//        }
-//        return  artefactos;
+        return context.getJogo().getNavio().getCopiaArtefactos();
     }
     public int getQtdMinerios(){
-        return jogo.getNavio().getQntMinerios();
+        return context.getJogo().getNavio().getQntMinerios();
     }
     public List<String> getDronesPorCombustivel(){
         List<String> drones = new ArrayList<>();
-        for (Drone d : jogo.getNavio().getDronesOrdenadosCombustivel()){
+        for (Drone d : context.getJogo().getNavio().getDronesOrdenadosCombustivel()){
             drones.add(d.toString());
         }
         return drones;
     }
     public List<String> getDronesPorCasco(){
         List<String> drones = new ArrayList<>();
-        for (Drone d : jogo.getNavio().getDronesOrdenadosCasco()){
+        for (Drone d : context.getJogo().getNavio().getDronesOrdenadosCasco()){
             drones.add(d.toString());
         }
         return  drones;
@@ -176,8 +186,8 @@ public class DeepSeaManager implements Serializable {
 
     public void resetLog() {
         DeepSeaLog.getInstance().reset();
+        pcs.firePropertyChange(PROP, 0, 1);
     }
-
 
     public void addLog(String msg) {
         DeepSeaLog.getInstance().log(msg);
@@ -186,85 +196,161 @@ public class DeepSeaManager implements Serializable {
     public void guardarLog(String nomeFicheiroEscolhidoPeloUser){
         DeepSeaLog.getInstance().guardarLog(nomeFicheiroEscolhidoPeloUser);
     }
-    
+    ///Guardar/CarregarJogo
+    public boolean guardarJogo(String nomeFicheiro) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(nomeFicheiro))) {
+            oos.writeObject(this.context);
+            DeepSeaLog.getInstance().log("[Sistema] Jogo guardado com sucesso!");
+            return true;
+        } catch (IOException e) {
+            System.err.println("Erro ao guardar o ficheiro: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public void novoJogo() {
+        Drone.resetContador();
+
+        this.context = new DeepSeaContext();
+
+        pcs.firePropertyChange(PROP, null, null);
+    }
+
+    public boolean carregarJogo(String nomeFicheiro) {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(nomeFicheiro))) {
+            DeepSeaContext recuperado = (DeepSeaContext) ois.readObject();
+            if (recuperado != null) {
+                this.context = recuperado; // Substituímos o context atual pelo carregado
+                pcs.firePropertyChange(PROP,null,null);
+                DeepSeaLog.getInstance().log("[Sistema] Jogo Carregado com sucesso!");
+                return true;
+            }
+            return false;
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Erro ao carregar o ficheiro: " + e.getMessage());
+            return false;
+        }
+    }
     ///getters Superficie
     public boolean isArtefactoNaPosAtual() {
-        boolean res = jogo.getSuperficie().eArtefacto(jogo.getNavio().getPosX(), jogo.getNavio().getPosY());
-        return res;
+        return context.getJogo().getSuperficie().eArtefacto(context.getJogo().getNavio().getPosX(), context.getJogo().getNavio().getPosY());
     }
     public  boolean isVizinhoArtefactoDaPosAtual() {
-        boolean res = jogo.getSuperficie().eArtefactoVizinho(jogo.getNavio().getPosX(), jogo.getNavio().getPosY());
-        return res;
+        return context.getJogo().getSuperficie().eArtefactoVizinho(context.getJogo().getNavio().getPosX(), context.getJogo().getNavio().getPosY());
     }
     ///drone
+    public int getDroneAtivoPosX(){return context.getJogo().getNavio().getPosDroneAtivoX();}
+    public int getDroneAtivoPosY(){return context.getJogo().getNavio().getPosDroneAtivoY();}
+    public int getDroneAtivo(){return context.getJogo().getNavio().getDroneAtivo();}
     public double getDroneAtivoCombustivel(){
-        int id = jogo.getNavio().getDroneAtivo();
+        int id = context.getJogo().getNavio().getDroneAtivo();
         if(id != -1){
-            return  jogo.getNavio().getDrone(id).getCombustivel();
+            return  context.getJogo().getNavio().getDrone(id).getCombustivel();
         }
         return 0;
     }
     public double getIntegridadeDrone(){
-        int id = jogo.getNavio().getDroneAtivo();
+        int id = context.getJogo().getNavio().getDroneAtivo();
         if(id != -1){
-            return jogo.getNavio().getDrone(id).getCasco();
+            return context.getJogo().getNavio().getDrone(id).getCasco();
         }
         return 0;
     }
     public List<String> getDroneInventario(){
         List<String> res = new ArrayList<>();
-        int id = jogo.getNavio().getDroneAtivo();
+        int id = context.getJogo().getNavio().getDroneAtivo();
         if(id != -1){
-            Collection<Item> inventario = jogo.getNavio().getDrone(id).getInventario();
+            Collection<Item> inventario = context.getJogo().getNavio().getDrone(id).getInventario();
             for(Item item : inventario){
                 res.add(item.getTipo());
             }
         }
         return res;
     }
-    public double getDroneCombustivelMaximo(){return jogo.getNavio().getDrone(jogo.getNavio().getDroneAtivo()).getCapacidadeMax();}
+    public double getDroneCombustivelMaximo(){return context.getJogo().getNavio().getDrone(context.getJogo().getNavio().getDroneAtivo()).getCapacidadeMax();}
     ///estados
     public DeepSeaState getState() {
         return context.getState();
     }
     /// açoes
     public boolean moveNavio(int direcaoX, int direcaoY){
-        return context.moveNavio(direcaoX,direcaoY);
+
+        boolean res = context.moveNavio(direcaoX,direcaoY);
+
+        if(res){
+            pcs.firePropertyChange(PROP,null,null);
+        }
+
+        return res;
     }
     public boolean abastecerDrone(int idDrone, double qtd){
-        return context.abastecerDrone(idDrone, qtd);
+        if(context.abastecerDrone(idDrone,qtd)){
+            pcs.firePropertyChange(PROP,null,null);
+            return true;
+        }
+        return false;
     }
     public boolean iniciarDescida(int idDrone){
-        return context.iniciarDescida(idDrone);
+        boolean res = context.iniciarDescida(idDrone);
+        if (res) pcs.firePropertyChange(PROP, null, null);
+        return res;
     }
     public boolean moverDrone(int direcaoX, int direcaoY){
-        return context.moverDrone(direcaoX,direcaoY);
+        boolean res = context.moverDrone(direcaoX, direcaoY);
+        if (res) {
+            pcs.firePropertyChange(PROP, null, null);
+        }
+        return res;
     }
     public boolean jogarPuzzle(int valorPecaAMover){
-        return  context.jogarPuzzle(valorPecaAMover);
+        boolean res=context.jogarPuzzle(valorPecaAMover);
+        pcs.firePropertyChange(PROP, null, null);
+        return res;
     }
     public boolean reparaDrone(int idDrone, double qtdVidaRecuperar){
-        return context.reparaDrone(idDrone,qtdVidaRecuperar);
+        if(context.reparaDrone(idDrone,qtdVidaRecuperar)){
+            pcs.firePropertyChange(PROP,null,null);
+            return true;
+        }
+        return false;
     }
     public boolean melhoraDrone(int idDrone,int tipoUpgrade){
-        return context.melhoraDrone(idDrone,tipoUpgrade);
+        if(context.melhoraDrone(idDrone,tipoUpgrade)){
+            pcs.firePropertyChange(PROP,null,null);
+            return true;
+        }
+        return false;
     }
-    public boolean sobeFosso(){return context.sobeFosso();}
+    public boolean sobeFosso(){
+        boolean res=context.sobeFosso();
+        if(res){
+            pcs.firePropertyChange(PROP,null,null);
+        }
+        return res;
+    }
 
     private void readObject(java.io.ObjectInputStream in) throws java.io.IOException, ClassNotFoundException {
-
         in.defaultReadObject();
-
         Drone.resetContador();
-        for (Drone d : jogo.getNavio().getDronesOrdenadosCasco()) {
+        for (Drone d : context.getJogo().getNavio().getDronesOrdenadosCasco()) {
             Drone.recalibrarContador(d.getId());
         }
-
         Obstaculo.resetContador();
-        for (Obstaculo o : jogo.getSuperficie().getTodosObstaculos()){
+        for (Obstaculo o : context.getJogo().getSuperficie().getTodosObstaculos()){
             Obstaculo.recalibrarContador(o.getId());
         }
-
-        this.gestor = new GestorFicheiros();
     }
+    public void addPropertyChangeListener(String prop, PropertyChangeListener listener) {
+        pcs.addPropertyChangeListener(prop,listener);
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        pcs.addPropertyChangeListener(listener);
+    }
+
+    public void removePropertyChangeListener(PropertyChangeListener listener) {
+        pcs.removePropertyChangeListener(listener);
+    }
+
 }
+

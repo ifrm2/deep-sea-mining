@@ -19,17 +19,17 @@ class MiniJogoStateTest {
     @BeforeEach
     void setUp() {
         jogo = new Jogo();
-        context = new DeepSeaContext(jogo);
+        context = new DeepSeaContext();
         int idDrone = 1;
         while (!context.iniciarDescida(idDrone)){
             idDrone++;
         }
 
-        jogo.getNavio().getDroneFosso().setPosX(Settings.FOSSO - 1);
+        context.getJogo().getNavio().getDroneFosso().setPosX(Settings.FOSSO - 1);
         context.moverDrone(1,0);
         
-        Drone droneFundo =  jogo.getNavio().getDroneFundo();
-        Fundo fundo = jogo.getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
+        Drone droneFundo =context.getJogo().getNavio().getDroneFundo();
+        Fundo fundo =context.getJogo().getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
         
         fundo.getFundo()[droneFundo.getPosX()][droneFundo.getPosY() + 1] = new Artefacto();
         context.moverDrone(0,1);

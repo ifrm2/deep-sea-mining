@@ -16,7 +16,7 @@ class GameOverStateTest {
     @BeforeEach
     void setUp() {
         jogo = new Jogo();
-        context = new DeepSeaContext(jogo);
+        context = new DeepSeaContext();
 
     }
 

@@ -16,7 +16,7 @@ public interface Settings{
     // --- Configurações do Navio ---
 
     /** Custo de combustível para as operações do Navio na superfície. */
-    double CUSTO_COMB_NAV = 25;
+    double CUSTO_COMB_NAV = 10;
     /** Capacidade máxima do tanque de combustível do Navio. */
     double MAX_COMB_NAVIO = 1000.0;
 
@@ -33,7 +33,7 @@ public interface Settings{
     int TAM_MAX_INVENTARIO_DRONE = 100;
 
     /** Custo de combustível por cada movimento ou ação realizada pelo drone. */
-    double CUSTO_COMB_DRONE = 10.0;
+    double CUSTO_COMB_DRONE = 2.0;
 
 
     // --- Configurações das Grelhas (Grids) ---

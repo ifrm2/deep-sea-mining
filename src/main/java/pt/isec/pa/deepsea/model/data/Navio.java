@@ -202,6 +202,14 @@ public class Navio implements Serializable {
         return -1;
     }
 
+    public int getPosDroneAtivoX(){
+        return getDrone(getDroneAtivo()).getPosX();
+    }
+
+    public int getPosDroneAtivoY(){
+        return getDrone(getDroneAtivo()).getPosY();
+    }
+
     /**
      * Procura o drone que se encontra atualmente no Fosso.
      * @return O Drone correspondente, ou null se nenhum estiver nesse estado.

@@ -17,7 +17,7 @@ class DesceFossoStateTest {
     @BeforeEach
     void setUp() {
         jogo = new Jogo();
-        context = new DeepSeaContext(jogo);
+        context = new DeepSeaContext();
 
 
         int idDrone = 1;
@@ -29,7 +29,7 @@ class DesceFossoStateTest {
     }
     @Test
     void testeDeTransicaoFundo() {
-        Drone drone = jogo.getNavio().getDroneFosso();
+        Drone drone = context.getJogo().getNavio().getDroneFosso();
         drone.setPosX(FOSSO);
         boolean res = context.moverDrone(1, 0);
         assertTrue(res);
@@ -39,12 +39,12 @@ class DesceFossoStateTest {
 
     @Test
     void testeBaterRochaGeraDano() {
-        Drone drone = jogo.getNavio().getDroneFosso();
+        Drone drone = context.getJogo().getNavio().getDroneFosso();
         double inicioCasco = drone.getCasco();
 
         System.out.println("integridade casco antes = " + inicioCasco);
 
-        Fosso fosso = jogo.getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFosso();
+        Fosso fosso = context.getJogo().getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFosso();
         fosso.getFosso()[drone.getPosX()][drone.getPosY() + 1] = new Rocha(drone.getPosX(), drone.getPosY() + 1);
 
         boolean res = context.moverDrone(0, 1);
@@ -56,11 +56,11 @@ class DesceFossoStateTest {
 
     @Test
     void testeCorrenteDobroComb() {
-        Drone drone = jogo.getNavio().getDroneFosso();
+        Drone drone = context.getJogo().getNavio().getDroneFosso();
         double inicioComb = drone.getCombustivel();
         System.out.println("combustivel antes =" + inicioComb);
 
-        Fosso fosso =jogo.getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFosso();
+        Fosso fosso =context.getJogo().getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFosso();
         fosso.getFosso()[drone.getPosX()][drone.getPosY() + 1] = new CorrenteMaritima(drone.getPosX(), drone.getPosY() + 1);
         boolean res = context.moverDrone(0, 1);
         double combEspeado = inicioComb - (CUSTO_COMB_DRONE *2);
@@ -72,7 +72,7 @@ class DesceFossoStateTest {
 
     @Test
     void testeDestruicaoMudaEstado() {
-        Drone drone = jogo.getNavio().getDroneFosso();
+        Drone drone = context.getJogo().getNavio().getDroneFosso();
         drone.gastaCombustivel(drone.getCombustivel() - 1);
 
         context.moverDrone(0, 1);

@@ -33,8 +33,8 @@ public class DeepSeaContext implements Serializable {
      * a {@link DeepSeaState#SUPERFICIE} como o estado inicial padrão.
      * * @param data A instância de dados do jogo a ser partilhada entre os estados.
      */
-    public  DeepSeaContext(Jogo data) {
-        this.data = data;
+    public  DeepSeaContext() {
+        this.data = new Jogo();
         this.currentState =DeepSeaState.SUPERFICIE.getInstance(this,data);
     }
 
@@ -78,6 +78,13 @@ public class DeepSeaContext implements Serializable {
     }
     public boolean melhoraDrone(int idDrone,int tipoUpgrade){return currentState.melhoraDrone(idDrone,tipoUpgrade);}
     public boolean sobeFosso(){return currentState.sobeFosso();}
+
+
+    //getters
+    public Jogo getJogo() {
+        return this.data;
+    }
+
 
 }
 

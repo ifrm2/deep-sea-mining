@@ -17,14 +17,14 @@ class FundoMarStateTest {
         @BeforeEach
         void setUp() {
                 jogo = new Jogo();
-                context = new DeepSeaContext(jogo);
+                context = new DeepSeaContext();
 
                 int idDrone = 1;
                 while (!context.iniciarDescida(idDrone)) {
                         idDrone++;
                 }
 
-                Drone drone = jogo.getNavio().getDroneFosso();
+                Drone drone =context.getJogo().getNavio().getDroneFosso();
                 drone.setPosX(Settings.FOSSO  - 1);
                 context.moverDrone(1,0);
 
@@ -33,7 +33,7 @@ class FundoMarStateTest {
 
         @Test
         void testeTransicaoParaSobreFosso() {
-                Drone drone = jogo.getNavio().getDroneFundo();
+                Drone drone =context.getJogo().getNavio().getDroneFundo();
                 boolean sucesso = context.sobeFosso();
                 assertTrue(sucesso);
                 assertEquals(DeepSeaState.SOBE_FOSSO, context.getState());
@@ -43,10 +43,10 @@ class FundoMarStateTest {
 
         @Test
         void testeMostroTiraVida() {
-                Drone drone = jogo.getNavio().getDroneFundo();
+                Drone drone =context.getJogo().getNavio().getDroneFundo();
                 double incioCasco = drone.getCasco();
 
-                Fundo fundo = jogo.getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
+                Fundo fundo =context.getJogo().getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
                 fundo.getFundo()[drone.getPosX()][drone.getPosY() + 1] = new Monstro(drone.getPosX(), drone.getPosY() + 1);
 
                 context.moverDrone(0, 1);
@@ -55,10 +55,10 @@ class FundoMarStateTest {
         }
         @Test
         void testeGuardaIventario() {
-                Drone drone = jogo.getNavio().getDroneFundo();
+                Drone drone =context.getJogo().getNavio().getDroneFundo();
                 int inicioInventario = drone.getInventario().size();
 
-                Fundo fundo = jogo.getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
+                Fundo fundo =context.getJogo().getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
                 fundo.getFundo()[drone.getPosX()][drone.getPosY() + 1] = new Minerio(1);
                 context.moverDrone(0, 1);
 
@@ -68,8 +68,8 @@ class FundoMarStateTest {
 
         @Test
         void testeTransicaoMiniJogo() {
-                Drone drone = jogo.getNavio().getDroneFundo();
-                Fundo fundo = jogo.getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
+                Drone drone =context.getJogo().getNavio().getDroneFundo();
+                Fundo fundo =context.getJogo().getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
                 fundo.getFundo()[drone.getPosX()][drone.getPosY() + 1] = new Artefacto();
 
                 context.moverDrone(0, 1);
