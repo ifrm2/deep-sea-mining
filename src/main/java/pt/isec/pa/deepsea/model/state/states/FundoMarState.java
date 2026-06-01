@@ -49,21 +49,28 @@ public class FundoMarState extends DeepSeaStateAdapter {
         drone.setPosX(NPosDroneX);
         drone.setPosY(NPosDroneY);
         DeepSeaLog.getInstance().log("[DRONE]: Moveu-se para a posição [" + NPosDroneX + ", " + NPosDroneY + "] no Fundo do Mar");
+
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                if (i != 0 && j != 0) {
+                    continue;
+                }
+                int vizinhoX = NPosDroneX + i;
+                int vizinhoY = NPosDroneY + j;
+                if (vizinhoX >= 0 && vizinhoX < FUNDO && vizinhoY >= 0 && vizinhoY < FUNDO) {
+                    ElementoFundo elementoVizinho = fundo.getElementoFundo(vizinhoX, vizinhoY);
+                    if (elementoVizinho != null) {
+                        elementoVizinho.setVisivel(true);
+                    }
+                }
+            }
+        }
+
         ElementoFundo elementoFundo = fundo.getElementoFundo(NPosDroneX, NPosDroneY);
-        elementoFundo.setVisivel(true);
+
         if (elementoFundo instanceof Monstro) {
             drone.sofreDanoFixo(DANO_MONSTRO);
             DeepSeaLog.getInstance().log("[DRONE-PERIGO]: Drone atacado por Monstro do abismo");
-        } else if (elementoFundo instanceof Minerio) {
-            if (drone.getInventario().size() < TAM_MAX_INVENTARIO_DRONE && ((Minerio) elementoFundo).getCustoRecolha() < drone.getCombustivel()) {
-                drone.getInventario().add(((Minerio) elementoFundo));
-                drone.gastaCombustivel(((Minerio) elementoFundo).getCustoRecolha());
-                fundo.removeElemento(NPosDroneX, NPosDroneY);
-                DeepSeaLog.getInstance().log("[DRONE]: Minerio Extraido com sucesso e guardado no Inventario");
-            }
-            else{
-                DeepSeaLog.getInstance().log("[DRONE-FALHOU]: Inventario CHEIO! O Drone nao conseguiu extrair o Minerio");
-            }
         }
         if (!drone.gastaCombustivel(CUSTO_COMB_DRONE) || drone.getCasco() <= 0) {
             String causa = (drone.getCasco() <= 0) ? "O Drone nao resistiu aos danos no seu casco" : "Falta De Combustivel no Drone MAYDAY";
@@ -71,9 +78,35 @@ public class FundoMarState extends DeepSeaStateAdapter {
             DeepSeaLog.getInstance().log("[DRONE-CRITICO]: Drone destruido por " + causa);
             return true;
         }
-        if (elementoFundo instanceof Artefacto) {
+        return true;
+    }
+
+    @Override
+    public boolean apanhaObjeto(){
+        Drone drone = data.getNavio().getDroneFundo();
+        int PosNavioX = data.getNavio().getPosX();
+        int PosNavioY = data.getNavio().getPosY();
+        int NPosDroneX = drone.getPosX();
+        int NPosDroneY = drone.getPosY();
+        Fundo fundo = data.getSuperficie().getElementoSuperficie()[PosNavioX][PosNavioY].getFundo();
+        ElementoFundo elementoFundo = fundo.getElementoFundo(NPosDroneX, NPosDroneY);
+        if(elementoFundo instanceof Minerio){
+            if (drone.getInventario().size() < TAM_MAX_INVENTARIO_DRONE && ((Minerio) elementoFundo).getCustoRecolha() < drone.getCombustivel()) {
+                drone.getInventario().add(((Minerio) elementoFundo));
+                drone.gastaCombustivel(((Minerio) elementoFundo).getCustoRecolha());
+                fundo.removeElemento(NPosDroneX, NPosDroneY);
+                DeepSeaLog.getInstance().log("[DRONE]: Minerio Extraido com sucesso e guardado no Inventario");
+                return true;
+            }
+            else{
+                DeepSeaLog.getInstance().log("[DRONE-FALHOU]: Inventario CHEIO! O Drone nao conseguiu extrair o Minerio");
+                return false;
+            }
+        }else if(elementoFundo instanceof Artefacto) {
             DeepSeaLog.getInstance().log("[DRONE]: Artefacto Encontrado! A inicar Mini-jogo");
             changeState(DeepSeaState.MINI_JOGO);
+        }else{
+            return false;
         }
         return true;
     }

@@ -33,7 +33,7 @@ public interface Settings{
     int TAM_MAX_INVENTARIO_DRONE = 100;
 
     /** Custo de combustível por cada movimento ou ação realizada pelo drone. */
-    double CUSTO_COMB_DRONE = 2.0;
+    double CUSTO_COMB_DRONE = 0.03;
 
 
     // --- Configurações das Grelhas (Grids) ---
@@ -85,7 +85,7 @@ public interface Settings{
     int MAX_MOVES_PUZZLE = 60;
 
     /** Número de trocas (shuffles) realizadas para baralhar o puzzle inicial. */
-    int MAX_SUFFLE_PUZZLE = 50;
+    int MAX_SUFFLE_PUZZLE = 5;
 
     // --- Configurações de Geração de Terreno ---
 

@@ -35,6 +35,7 @@ class FundoTest {
 
     @RepeatedTest(20)
     void testGeraMinerios(){
+        fundo.geraElementosFundo();
         int contadorMinerios = 0;
 
         for (int x = 0; x < FUNDO ; x++) {
@@ -58,6 +59,7 @@ class FundoTest {
 
     @RepeatedTest(20)
     void testGeraMonstros() {
+        fundo.geraElementosFundo();
         int contadorMonstros = 0;
         for (int x = 0; x < FUNDO; x++) {
             for (int y = 0; y < FUNDO; y++) {

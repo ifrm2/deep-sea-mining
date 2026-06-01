@@ -20,19 +20,42 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import pt.isec.pa.deepsea.model.DeepSeaManager;
 import pt.isec.pa.deepsea.model.state.DeepSeaState;
-
+import pt.isec.pa.deepsea.ui.res.SoundManager;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Interface de utilizador para o estado de Superfície.
+ * <p>
+ * Esta classe gere a visualização do navio no oceano, o sistema de radar para deteção
+ * de artefactos e a interação do utilizador via teclado para movimento e lançamento de drones.
+ * Segue o modelo MVC@PA, atuando como uma vista que observa o {@link DeepSeaManager}.
+ * </p>
+ *
+ * @author João Barão, Ivo Gomes, Inês Moreira
+ * @version 1.0
+ */
 public class SuperficieUI extends BorderPane {
 
+    /** Fachada do modelo de dados. */
     private DeepSeaManager model;
-    private SuperficieCanvas canvas;//grelha azul superficie
-    private Pane areaPane;//Moldura para o Canvas - De modo a melhorar o controlo do tamanho do canvas
+
+    /** Componente de desenho para a grelha de superfície. */
+    private SuperficieCanvas canvas;
+
+    /** Contentor para o canvas que facilita o controlo de redimensionamento. */
+    private Pane areaPane;
+
+    /** Imagem de fundo temática para a superfície. */
     private ImageView imagemFundo;
 
-    private double anguloNavio = 0;//Rotacao do Navio
+    /** Ângulo de rotação visual do navio baseado na última direção de movimento. */
+    private double anguloNavio = 0;
 
+    /**
+     * Construtor da SuperficieUI.
+     * @param model Instância do Manager que gere a lógica do jogo.
+     */
     public SuperficieUI(DeepSeaManager model) {
         this.model = model;
         createViews();
@@ -40,15 +63,18 @@ public class SuperficieUI extends BorderPane {
         update();
     }
 
+    /**
+     * Inicializa os componentes visuais, configura o fundo e o stack central.
+     */
     private void createViews() {
         canvas = new SuperficieCanvas();
         areaPane = new Pane(canvas);
         Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/ImageUIMenuInicial.png")));
         imagemFundo = new ImageView(img);
-        StackPane stackCentro = new StackPane();//usamos isto para meter o fundo atras do areaPane
+        StackPane stackCentro = new StackPane();
 
-        areaPane.setStyle("-fx-background-color: transparent;");// faz com que o fundo fosse transparente para nao tapar o fundo
-        areaPane.setMinSize(0, 0);//garante que o layout e flexivel e nao quebra se encolhermos a janela do jogo
+        areaPane.setStyle("-fx-background-color: transparent;");
+        areaPane.setMinSize(0, 0);
 
         imagemFundo.setOpacity(0.3);
         imagemFundo.setPreserveRatio(false);
@@ -57,57 +83,47 @@ public class SuperficieUI extends BorderPane {
         stackCentro.setMinSize(0, 0);
         stackCentro.setStyle("-fx-background-color: #051930;");
 
-        this.setMinSize(0, 0);//garante que o layout e flexivel e nao quebra se encolhermos a janela do jogo
-        this.setCenter(stackCentro);//como o SUperficieUI herda de um BorderPane isto mete o nosso stack Centro(conjunto de imagem como o canvas) mesmo no centro
+        this.setMinSize(0, 0);
+        this.setCenter(stackCentro);
     }
 
+    /**
+     * Configura os listeners de redimensionamento, notificações do modelo e inputs de teclado.
+     */
     private void registerHandlers() {
-
-        //ChangeListeners para o canvas pois este e estatico e nao cresce logo precisamos disto para quando a janela aumentar ou diminuir ele tambem diminuir
         areaPane.widthProperty().addListener((obs, oldVal, newVal) -> {
             canvas.setWidth(newVal.doubleValue());
-            canvas.desenhar();
+            update();
         });
         areaPane.heightProperty().addListener((obs, oldVal, newVal) -> {
             canvas.setHeight(newVal.doubleValue());
-            canvas.desenhar();
+            update();
         });
-
 
         if (imagemFundo != null) {
             imagemFundo.fitWidthProperty().bind(this.widthProperty());
             imagemFundo.fitHeightProperty().bind(this.heightProperty());
         }
 
-        //faz com que o jogo "atualize" tendo em conta algo que aconteca no jogo tipo moveNavio
         model.addPropertyChangeListener(DeepSeaManager.PROP, evt -> update());
 
-        //Movimentacao
         this.setOnKeyPressed(event -> {
             if (!this.isVisible()) return;
             int direcaoX = 0;
             int direcaoY = 0;
 
             switch (event.getCode()) {
-                case UP:
-                case W:
-                    direcaoX = -1;
-                    anguloNavio = 0;
+                case UP: case W:
+                    direcaoX = -1; anguloNavio = 0;
                     break;
-                case DOWN:
-                case S:
-                    direcaoX = 1;
-                    anguloNavio = 180;
+                case DOWN: case S:
+                    direcaoX = 1; anguloNavio = 180;
                     break;
-                case LEFT:
-                case A:
-                    direcaoY = -1;
-                    anguloNavio = 270;
+                case LEFT: case A:
+                    direcaoY = -1; anguloNavio = 270;
                     break;
-                case RIGHT:
-                case D:
-                    direcaoY = 1;
-                    anguloNavio = 90;
+                case RIGHT: case D:
+                    direcaoY = 1; anguloNavio = 90;
                     break;
                 case SPACE:
                     event.consume();
@@ -117,20 +133,24 @@ public class SuperficieUI extends BorderPane {
                     return;
             }
 
-            boolean moveu = model.moveNavio(direcaoX, direcaoY);
-
-            if (moveu) {
-                canvas.desenhar();
-                event.consume(); // diz que o evento ja foi consumido para nao passar esse evento a mais nada
+            if(model.moveNavio(direcaoX, direcaoY)){
+                SoundManager.getInstance().playMovimento("movimentoNavio.wav");
             }
+            event.consume();
         });
     }
 
+    /**
+     * Apresenta um diálogo de confirmação para o utilizador escolher qual drone lançar.
+     * <p>
+     * Se o lançamento for bem-sucedido, despoleta o som de imersão e altera o estado do jogo.
+     * </p>
+     */
     private void abrirJanelaSelecaoDrone(){
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
-        alerta.setTitle("Lancamento de Drone");
-        alerta.setHeaderText(" Escolha o Drone para Iniciar a descida ao Fosso");
-        alerta.setContentText("Selecione um dos 3 drones disponiveis na frota:");
+        alerta.setTitle("Lançamento de Drone");
+        alerta.setHeaderText("Escolha o Drone para Iniciar a descida ao Fosso");
+        alerta.setContentText("Selecione um dos 3 drones disponíveis na frota:");
 
         ButtonType btnDrone1 = new ButtonType("Drone 1");
         ButtonType btnDrone2 = new ButtonType("Drone 2");
@@ -140,141 +160,144 @@ public class SuperficieUI extends BorderPane {
         alerta.getButtonTypes().setAll(btnDrone1, btnDrone2, btnDrone3, btnCancelar);
 
         DialogPane dialogPane = alerta.getDialogPane();
-        dialogPane.setStyle(
-                "-fx-background-color: #17178a; " +
-                        "-fx-font-family: 'Segoe UI'; " +
-                        "-fx-font-weight: bold;"
-        );
-
-        dialogPane.lookup(".header-panel").setStyle("-fx-background-color: #788cf1;");//lookup conseguimos fazer a procura pelas classes do css interna do jfx por isso consigo procurar o header-panel para deixar com cor diferente
+        dialogPane.setStyle("-fx-background-color: #17178a; -fx-font-family: 'Segoe UI'; -fx-font-weight: bold;");
+        dialogPane.lookup(".header-panel").setStyle("-fx-background-color: #788cf1;");
         if(dialogPane.lookup(".content") != null) {
             dialogPane.lookup(".content").setStyle("-fx-text-fill: white;");
         }
 
-        Optional<ButtonType> resultado = alerta.showAndWait();//pausa a janela da SuperficieUI
+        Optional<ButtonType> resultado = alerta.showAndWait();
 
-        if (resultado.isPresent()) {//verificamos se obtivemos alguma resposta
+        if (resultado.isPresent()) {
             int idDroneEscolhido = -1;
-
-            if (resultado.get() == btnDrone1) {
-                idDroneEscolhido = 1;
-            } else if (resultado.get() == btnDrone2) {
-                idDroneEscolhido = 2;
-            } else if (resultado.get() == btnDrone3) {
-                idDroneEscolhido = 3;
-            }
+            if (resultado.get() == btnDrone1) idDroneEscolhido = 1;
+            else if (resultado.get() == btnDrone2) idDroneEscolhido = 2;
+            else if (resultado.get() == btnDrone3) idDroneEscolhido = 3;
 
             if (idDroneEscolhido != -1) {
                 boolean sucesso = model.iniciarDescida(idDroneEscolhido);
-
-                if (sucesso) {
-                    System.out.println("Drone " + idDroneEscolhido + " enviado para as profundezas!");
+                if (!sucesso) {
+                    new Alert(Alert.AlertType.WARNING, "Não foi possível lançar o Drone " + idDroneEscolhido + ". Verifica o combustível ou integridade!", ButtonType.OK).showAndWait();
                 } else {
-                    Alert erroAlert = new Alert(Alert.AlertType.WARNING, "Não foi possível lançar o Drone " + idDroneEscolhido + ". Verifica o combustível ou integridade!", ButtonType.OK);
-                    erroAlert.showAndWait();
+                    SoundManager.getInstance().playUmaVez("descerFosso-Fundo.mp3");
                 }
             }
         }
     }
 
+    /**
+     * Atualiza a visibilidade do componente e os dados do canvas com base no estado do modelo.
+     */
     private void update() {
         this.setVisible(model.getState() == DeepSeaState.SUPERFICIE);
 
-        if(this.isVisible()){
-            canvas.desenhar();
-            Platform.runLater(this::requestFocus);//serve oara depois do update o controlo do teclado fique focado nesta janela e o run later diz que e executado depois do desenho da interface
+        if (this.isVisible()) {
+            String[][] grelha = model.getGrelhaSuperficie();
+            int posX = model.getNavioPosX();
+            int posY = model.getNavioPosY();
+
+            canvas.update(grelha, posX, posY, anguloNavio);
+            Platform.runLater(this::requestFocus);
         }
     }
 
-
+    /**
+     * Classe interna responsável pelo renderização gráfica da superfície.
+     * Utiliza um {@link Canvas} para desenhar a grelha, o radar e o navio rotacionado.
+     */
     class SuperficieCanvas extends Canvas {
+
+        private String[][] grelhaSimbolos;
+        private int linhaNavio;
+        private int colunaNavio;
+        private double anguloNavio;
 
         private Image imgNavio;
         private Image imgArtefacto;
 
+        /** Construtor do Canvas de Superfície. */
         public SuperficieCanvas() {
             super(500, 500);
-            carregarImagens();
+            createViews();
+            registerHandlers();
         }
 
-        private void carregarImagens() {
+        /** Carrega os assets de imagem necessários para o desenho. */
+        private void createViews() {
             try {
                 imgNavio = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/FotoNavio.png")));
                 imgArtefacto = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/artefacto.png")));
             } catch (Exception e) {
-                System.out.println("Erro: Não foi possível carregar a imagem '/images/FotoNavio.png'.");
+                System.out.println("Erro: Não foi possível carregar as imagens do Canvas.");
                 imgNavio = null;
+                imgArtefacto = null;
             }
         }
 
-        public void desenhar() {
-            GraphicsContext gc = this.getGraphicsContext2D();
+        private void registerHandlers() {}
 
-            //Apagamos TUDO o que estava desenhado antes no Canvas
+        /**
+         * Atualiza os dados internos de desenho e solicita um novo frame.
+         */
+        private void update(String[][] grelhaSimbolos, int linhaNavio, int colunaNavio, double anguloNavio) {
+            this.grelhaSimbolos = grelhaSimbolos;
+            this.linhaNavio = linhaNavio;
+            this.colunaNavio = colunaNavio;
+            this.anguloNavio = anguloNavio;
+            desenhar();
+        }
+
+        /**
+         * Executa o ciclo de desenho gráfico.
+         * <p>
+         * Desenha o oceano, a malha da grelha, os indicadores de radar (usando gradientes radiais)
+         * e o navio com a rotação apropriada.
+         * </p>
+         */
+        private void desenhar() {
+            GraphicsContext gc = this.getGraphicsContext2D();
             gc.clearRect(0, 0, getWidth(), getHeight());
 
-            String[][] grelhaSimbolos = model.getGrelhaSuperficie();
             if (grelhaSimbolos == null) return;
 
             int tamanhoMatriz = grelhaSimbolos.length;
-
-            // 4. CÁLCULO DA GRELHA RESPONSIVA
-            // Definimos o tamanho máximo que a grelha pode ter, usando o menor valor entre largura e altura
-            // (para manter a grelha sempre num quadrado perfeito) e subtraímos 40px para dar uma margem de segurança.
-            // Dividimos o tamanho total da grelha pelo número de células (ex: 10) para saber os píxeis exatos de cada quadrado.
             double tamanhoGrelhaVisual = Math.min(getWidth(), getHeight()) - 40;
             double tamanhoCelula = tamanhoGrelhaVisual / tamanhoMatriz;
 
-
-            // Calculamos o deslocamento (Offset) para garantir que a grelha fica perfeitamente no meio no Canvas.
             double offsetX = (getWidth() - tamanhoGrelhaVisual) / 2;
             double offsetY = (getHeight() - tamanhoGrelhaVisual) / 2;
 
-            // Pintamos um quadrado gigante azul escuro que serve de base para o mar inteiro.
+            // Fundo do oceano
             gc.setFill(Color.web("#0a2f5c"));
             gc.fillRect(offsetX, offsetY, tamanhoGrelhaVisual, tamanhoGrelhaVisual);
 
-
-            //CICLO PARA DESENHAR AS CÉLULAS INDIVIDUAIS
+            // Grelha e Radar
             for (int i = 0; i < tamanhoMatriz; i++) {
                 for (int j = 0; j < tamanhoMatriz; j++) {
-
-                    // Calculamos a coordenada exata de início de cada quadradinho no ecrã.
                     double x = offsetX + (j * tamanhoCelula);
                     double y = offsetY + (i * tamanhoCelula);
 
-                    // Desenhamos a linha (borda) de cada célula com um azul mais claro
                     gc.setStroke(Color.web("#1d538f"));
                     gc.setLineWidth(1);
                     gc.strokeRect(x, y, tamanhoCelula, tamanhoCelula);
 
-
-                    // Verificamos o que está escondido nesta célula de acordo com o modelo.
                     String simbolo = grelhaSimbolos[i][j];
 
-                    if (simbolo.equals("?") || simbolo.equals("A")){
-
-                        // Encontramos o centro exato da célula atual para a bolinha não ficar encostada ao canto.
+                    if (simbolo.equals("?") || simbolo.equals("A")) {
                         double centroX = x + (tamanhoCelula / 2);
                         double centroY = y + (tamanhoCelula / 2);
-
-                        // O raio da "bolinha de calor"
                         double raio = tamanhoCelula * 0.6;
 
+                        // Efeito visual do Radar
                         RadialGradient gradienteRadar = new RadialGradient(
-                                0,
-                                0,
-                                centroX, centroY, raio,
-                                false,
-                                CycleMethod.NO_CYCLE,
-                                new Stop(0.0, javafx.scene.paint.Color.web("#ffff00", 0.8)),
-                                new Stop(0.5, javafx.scene.paint.Color.web("#ff3333", 0.5)),
-                                new Stop(1.0, javafx.scene.paint.Color.web("#0a2f5c", 0.0))
+                                0, 0, centroX, centroY, raio, false, CycleMethod.NO_CYCLE,
+                                new Stop(0.0, Color.web("#ffff00", 0.8)),
+                                new Stop(0.5, Color.web("#ff3333", 0.5)),
+                                new Stop(1.0, Color.web("#0a2f5c", 0.0))
                         );
 
                         gc.setFill(gradienteRadar);
                         gc.fillOval(centroX - raio, centroY - raio, raio * 2, raio * 2);
-
 
                         gc.setFill(Color.web("#ffffff", 0.7));
                         gc.setFont(Font.font("Segoe UI", FontWeight.BOLD, tamanhoCelula * 0.4));
@@ -283,22 +306,18 @@ public class SuperficieUI extends BorderPane {
                 }
             }
 
-            //MolduraExterior
+            // Moldura da grelha
             gc.setStroke(Color.WHITE);
             gc.setLineWidth(3);
             gc.strokeRect(offsetX, offsetY, tamanhoGrelhaVisual, tamanhoGrelhaVisual);
 
-            int linhaNavio = model.getNavioPosX();
-            int colunaNavio = model.getNavioPosY();
-
-            //Calculamos a posição do navio no ecrã. Somamos 10% (0.1) para que ele não fique "colado" às bordas da célula.
+            // Desenho do Navio
             double navioX = offsetX + (colunaNavio * tamanhoCelula) + (tamanhoCelula * 0.1);
             double navioY = offsetY + (linhaNavio * tamanhoCelula) + (tamanhoCelula * 0.1);
             double tamanhoNavio = tamanhoCelula * 0.8;
 
             if (imgNavio != null) {
                 gc.save();
-
                 double centroNavioX = navioX + (tamanhoNavio / 2);
                 double centroNavioY = navioY + (tamanhoNavio / 2);
 
@@ -307,7 +326,6 @@ public class SuperficieUI extends BorderPane {
                 gc.drawImage(imgNavio, -tamanhoNavio / 2, -tamanhoNavio / 2, tamanhoNavio, tamanhoNavio);
                 gc.restore();
             } else {
-
                 gc.setFill(Color.RED);
                 gc.fillRect(navioX, navioY, tamanhoNavio, tamanhoNavio);
             }

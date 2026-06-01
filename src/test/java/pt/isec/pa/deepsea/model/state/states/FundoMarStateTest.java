@@ -61,9 +61,9 @@ class FundoMarStateTest {
                 Fundo fundo =context.getJogo().getSuperficie().getElementoSuperficie()[jogo.getNavio().getPosX()][jogo.getNavio().getPosY()].getFundo();
                 fundo.getFundo()[drone.getPosX()][drone.getPosY() + 1] = new Minerio(1);
                 context.moverDrone(0, 1);
+                context.apanhaObjeto();
 
                 assertEquals(inicioInventario + 1,  drone.getInventario().size());
-
         }
 
         @Test
@@ -73,6 +73,7 @@ class FundoMarStateTest {
                 fundo.getFundo()[drone.getPosX()][drone.getPosY() + 1] = new Artefacto();
 
                 context.moverDrone(0, 1);
+                context.apanhaObjeto();
 
                 assertEquals(DeepSeaState.MINI_JOGO, context.getState());
         }

@@ -73,12 +73,13 @@ class DesceFossoStateTest {
     @Test
     void testeDestruicaoMudaEstado() {
         Drone drone = context.getJogo().getNavio().getDroneFosso();
-        drone.gastaCombustivel(drone.getCombustivel() - 1);
+
+        drone.gastaCombustivel(drone.getCombustivel());
 
         context.moverDrone(0, 1);
+
         assertEquals(0, drone.getCasco());
         assertEquals(EstadoDrone.DESTRUIDO, drone.getEstado());
-
         assertEquals(DeepSeaState.SUPERFICIE, context.getState());
     }
 }

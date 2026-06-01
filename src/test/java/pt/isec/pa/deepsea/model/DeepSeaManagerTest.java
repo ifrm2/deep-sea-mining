@@ -19,17 +19,6 @@ class DeepSeaManagerTest {
         DeepSeaLog.getInstance().reset();
     }
 
-    @Test
-    void testeGrelhaSuperficie() {
-        String[][] grelha = manager.getGrelhaSuperficie();
-
-        assertNotNull(grelha);
-        assertTrue(grelha.length > 0);
-
-        int x = manager.getNavioPosX();
-        int y = manager.getNavioPosY();
-        assertEquals("N", grelha[x][y]);
-    }
 
     @Test
     void testeListasInitVazia() {

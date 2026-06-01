@@ -25,6 +25,7 @@ public interface IDeepSeaState extends Serializable {
     boolean abastecerDrone(int idDrone, double qnt);
     boolean iniciarDescida(int idDrone);
     boolean moverDrone(int direcaoX, int direcaoY);
+    boolean apanhaObjeto();
     boolean jogarPuzzle(int valorPecaAmover);
     Puzzle getPuzzle();
     boolean reparaDrone(int idDrone,double qntCascoRecuperar);

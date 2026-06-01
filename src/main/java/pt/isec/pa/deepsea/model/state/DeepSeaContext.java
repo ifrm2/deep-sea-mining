@@ -71,6 +71,7 @@ public class DeepSeaContext implements Serializable {
     public boolean abastecerDrone(int idDrone, double qnt){return currentState.abastecerDrone(idDrone,qnt);}
     public boolean iniciarDescida(int idDrone){return currentState.iniciarDescida(idDrone);}
     public boolean moverDrone(int direcaoX, int direcaoY){return currentState.moverDrone(direcaoX,direcaoY);}
+    public boolean apanhaObjeto(){return currentState.apanhaObjeto();}
     public boolean jogarPuzzle(int valorPecaAmover){return currentState.jogarPuzzle(valorPecaAmover);}
     public Puzzle getPuzzle(){return currentState.getPuzzle();}
     public boolean reparaDrone(int idDrone, double qntVidaParaRecuperar){
@@ -84,7 +85,5 @@ public class DeepSeaContext implements Serializable {
     public Jogo getJogo() {
         return this.data;
     }
-
-
 }
 

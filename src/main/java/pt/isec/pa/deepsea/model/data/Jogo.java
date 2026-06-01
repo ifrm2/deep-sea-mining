@@ -1,6 +1,9 @@
 package pt.isec.pa.deepsea.model.data;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 import static pt.isec.pa.deepsea.model.data.Settings.Settings.*;
 
@@ -26,6 +29,7 @@ public class Jogo implements Serializable {
     private Superficie superficie;
 
 
+
     /**
      * Construtor da classe Jogo.
      * Inicializa uma nova instância do {@link Navio} e gera uma nova {@link Superficie},
@@ -44,6 +48,102 @@ public class Jogo implements Serializable {
     public Superficie getSuperficie(){
         return superficie;
     }
+
+    public String[][] getGrelhaFosso(int posNavioX, int posNavioY){
+        ElementoSuperficie elemento = superficie.getElementoSuperficie()[posNavioX][posNavioY];
+        String[][] matriz = new String[FOSSO][FOSSO];
+        for(int i = 0; i < FOSSO; i++){
+            for(int j = 0; j < FOSSO; j++){
+                if(elemento.getFosso().getElementoFosso(i,j) instanceof Rocha){
+                    matriz[i][j] = "R";
+                }else if(elemento.getFosso().getElementoFosso(i,j) instanceof AnimalMarinho){
+                    matriz[i][j] = "A";
+                } else if (elemento.getFosso().getElementoFosso(i, j) instanceof CorrenteMaritima) {
+                    matriz[i][j] = "C";
+                } else
+                    matriz[i][j] = "~";
+            }
+        }
+        int idAtivo = navio.getDroneAtivo();
+        if (idAtivo != -1) {
+            Drone d = navio.getDrone(idAtivo);
+            if (d.getEstado() == EstadoDrone.FOSSO) {
+                matriz[d.getPosX()][d.getPosY()] = "D";
+            }
+        }
+        return  matriz;
+    }
+
+    public String[][] getGrelhaFundo(int posNavioX, int posNavioY){
+        ElementoSuperficie elemento = superficie.getElementoSuperficie()[posNavioX][posNavioY];
+        String[][] matriz = new String[FUNDO][FUNDO];
+        for (int i = 0; i < FUNDO; i++) {
+            for (int j = 0; j < FUNDO; j++) {
+                ElementoFundo ef = elemento.getFundo().getElementoFundo(i, j);
+
+                if (!ef.isVisivel()) {
+                    matriz[i][j] = "?";
+                }
+                else {
+                    if(ef instanceof Agua) {
+                        matriz[i][j] = " ";
+                    } else if (ef instanceof Artefacto) {
+                        matriz[i][j] = "A";
+                    } else if (ef instanceof Monstro) {
+                        matriz[i][j] = "M";
+                    } else if (ef instanceof Minerio) {
+                        matriz[i][j] = "m";
+                    } else {
+                        matriz[i][j] = " ";
+                    }
+                }
+            }
+        }
+        return matriz;
+    }
+
+    public List<String> getDronesPorCombustivel(){
+        List<String> drones = new ArrayList<>();
+        for (Drone d : navio.getDronesOrdenadosCombustivel()){
+            drones.add(d.toString());
+        }
+        return drones;
+    }
+
+    public List<String> getDronesPorCasco(){
+        List<String> drones = new ArrayList<>();
+        for (Drone d : navio.getDronesOrdenadosCasco()){
+            drones.add(d.toString());
+        }
+        return  drones;
+    }
+
+    public void novoJogo(){ Drone.resetContador();}
+
+    public List<String> getDroneInventario(){
+        List<String> res = new ArrayList<>();
+        int id = navio.getDroneAtivo();
+        if(id != -1){
+            Collection<Item> inventario = navio.getDrone(id).getInventario();
+            for(Item item : inventario){
+                res.add(item.getTipo());
+            }
+        }
+        return res;
+    }
+
+    public void readObject(java.io.ObjectInputStream in) throws java.io.IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        Drone.resetContador();
+        for (Drone d : navio.getDronesOrdenadosCasco()) {
+            Drone.recalibrarContador(d.getId());
+        }
+        Obstaculo.resetContador();
+        for (Obstaculo o : superficie.getTodosObstaculos()){
+            Obstaculo.recalibrarContador(o.getId());
+        }
+    }
+
     /**
      * Devolve o objeto que representa o navio e o seu inventário de drones.
      * @return A instância de {@link Navio} atual.

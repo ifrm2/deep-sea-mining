@@ -27,8 +27,8 @@ class SobeFossoStateTest {
         }
 
         Drone drone =context.getJogo().getNavio().getDroneFosso();
-        drone.setPosY(Settings.FOSSO  - 1);
-        context.moverDrone(0,1);
+        drone.setPosX(Settings.FOSSO  - 1);
+        context.moverDrone(1,0);
 
     }
 
@@ -43,8 +43,8 @@ class SobeFossoStateTest {
     void testTransicaoSuperficie() {
         context.sobeFosso();
         Drone d =context.getJogo().getNavio().getDroneFosso();
-        d.setPosY(0);
-        context.moverDrone(0,-1);
+        d.setPosX(0);
+        context.moverDrone(-1,0);
 
         assertEquals(DeepSeaState.SUPERFICIE, context.getState());
     }

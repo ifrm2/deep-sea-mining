@@ -59,6 +59,9 @@ public abstract class DeepSeaStateAdapter implements IDeepSeaState{
     public boolean moverDrone(int direcaoX, int direcaoY) { return false; }
 
     @Override
+    public boolean apanhaObjeto() {return false;}
+
+    @Override
     public boolean jogarPuzzle(int valorPecaAmover){ return false;}
 
     @Override

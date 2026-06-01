@@ -33,6 +33,7 @@ class MiniJogoStateTest {
         
         fundo.getFundo()[droneFundo.getPosX()][droneFundo.getPosY() + 1] = new Artefacto();
         context.moverDrone(0,1);
+        context.apanhaObjeto();
         assertEquals(DeepSeaState.MINI_JOGO, context.getState());
     }
 
